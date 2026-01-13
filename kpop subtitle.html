@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-POP AI SUB | Y2K Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Bungee&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-gradient: radial-gradient(circle, #ffcae9, #95e1d3, #a8d8ea);
+    --window-bg: #f0f0f0;
+    --neon-pink: #ff7eb9;
+    --neon-cyan: #7afcff;
+    --text-color: #333;
+    --border-black: 3px solid #000;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'DotGothic16', sans-serif;
+    background: var(--bg-gradient);
+    background-size: 200% 200%;
+    animation: bgMove 10s ease infinite;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @keyframes bgMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* --- PC向けスタイル（縦長キープ） --- */
+  .retro-window {
+    border: var(--border-black);
+    background: var(--window-bg);
+    box-shadow: 8px 8px 0px var(--neon-pink);
+    width: 400px;
+    
+    /* PCは大きく */
+    height: 85vh; 
+    max-height: 95vh;
+    
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* リストエリア（PCは伸びる） */
+  .idol-list-container {
+    height: auto;
+    flex: 1; /* 余白を全部埋める */
+    overflow-y: scroll;
+    border: 2px solid #000;
+    background: #fff;
+    padding: 5px;
+    box-shadow: inset 3px 3px 0px #ccc;
+  }
+
+  /* --- スマホ向けスタイル（ここを変更！） --- */
+  @media (max-width: 600px) {
+    body {
+      padding: 20px 0;
+      align-items: center; /* 中央寄せに戻す */
+      height: 100vh; /* 画面高さに合わせる */
+    }
+    
+    .retro-window {
+      width: 90%;
+      box-shadow: 5px 5px 0px var(--neon-pink);
+      margin: 0 auto;
+      
+      /* ★修正ポイント：無理に伸ばさず、中身に合わせてフィットさせる */
+      height: auto; 
+      min-height: auto;
+      max-height: 95vh; /* 画面からはみ出さないように制限 */
+    }
+
+    /* ★修正ポイント：スマホの時だけリストを短く固定する */
+    .idol-list-container {
+      flex: none; /* 自動で伸びないようにする */
+      height: 150px; /* ボタンが見えるちょうどいい高さ */
+    }
+
+    h2 { font-size: 1.1rem; }
+    
+    /* 入力欄の微調整 */
+    .retro-input {
+      font-size: 0.9rem;
+      padding: 8px;
+    }
+  }
+
+  .window-header {
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    color: white;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: var(--border-black);
+    font-family: 'Bungee', cursive;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .window-controls span { margin-left: 5px; cursor: pointer; }
+
+  .window-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto; /* コンテンツが溢れたらここでもスクロール可 */
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    text-align: center;
+    color: var(--text-color);
+  }
+
+  .sub-text {
+    font-size: 0.9rem;
+    margin-top: -10px;
+    text-align: center;
+    color: #555;
+    margin-bottom: 5px;
+  }
+
+  .input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+
+  .input-group-flex {
+    display: flex;
+    flex-direction: column;
+    /* PCでは伸びる設定を維持 */
+    flex: 1; 
+    min-height: 0;
+  }
+  
+  /* スマホの時は伸びないように上書き */
+  @media (max-width: 600px) {
+    .input-group-flex {
+      flex: none;
+    }
+  }
+
+  .retro-input {
+    width: 93%;
+    padding: 10px;
+    border: 2px solid #000;
+    background: #fff;
+    font-family: 'DotGothic16', sans-serif;
+    font-size: 1rem;
+    box-shadow: inset 3px 3px 0px #ccc;
+    outline: none;
+  }
+
+  #videoPreview {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 2px solid #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+    flex-shrink: 0;
+  }
+  
+  #videoPreview iframe { width: 100%; height: 100%; border: none; }
+
+  .idol-list-container::-webkit-scrollbar { width: 10px; }
+  .idol-list-container::-webkit-scrollbar-track { background: #eee; }
+  .idol-list-container::-webkit-scrollbar-thumb { background: #000; border: 2px solid #fff; }
+
+  .group-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .group-category {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px dashed #999;
+    font-weight: bold;
+  }
+
+  .group-btn {
+    padding: 8px;
+    border: 2px solid #000;
+    background: #f9f9f9;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.1s;
+    font-family: 'DotGothic16', sans-serif;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .group-btn:hover {
+    background: var(--neon-cyan);
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0px #000;
+  }
+
+  .group-btn.selected {
+    background: var(--neon-pink);
+    color: white;
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.3);
+  }
+
+  .cta-btn {
+    width: 100%;
+    padding: 15px;
+    background: #000;
+    color: #fff;
+    border: none;
+    font-family: 'DotGothic16', sans-serif;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 5px 5px 0px #888;
+    transition: transform 0.1s;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .cta-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0px #888;
+  }
+  
+  .sticker-new {
+    top: -15px; right: -10px; background: yellow; border: 2px solid black;
+    padding: 5px 10px; transform: rotate(15deg); font-weight: bold;
+    box-shadow: 3px 3px 0px black; position: absolute; z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div class="retro-window">
+  <div class="sticker-new">NEW!</div>
+
+  <div class="window-header">
+    <span>AI_SUB_GEN.exe</span>
+    <div class="window-controls"><span>_</span><span>□</span><span>×</span></div>
+  </div>
+  
+  <div class="window-content">
+    <h2>Make It Real. Make It Natural.</h2>
+    <p class="sub-text">この動画の「本当のニュアンス」を再現中...</p>
+
+    <div class="input-group">
+      <label>📺 YouTube URL</label>
+      <input type="text" class="retro-input" placeholder="https://youtu.be/..." onchange="loadVideo(this.value)">
+    </div>
+
+    <div id="videoPreview">Waiting for URL...</div>
+
+    <div class="input-group input-group-flex">
+      <label>🎤 アイドルを選択</label>
+      <div class="idol-list-container">
+        <div class="group-select" id="groupSelector">
+          
+          <div class="group-category">HYBE Labels</div>
+          <div class="group-btn" onclick="selectGroup(this)">BTS</div>
+          <div class="group-btn" onclick="selectGroup(this)">SEVENTEEN</div>
+          <div class="group-btn" onclick="selectGroup(this)">TxT</div>
+          <div class="group-btn" onclick="selectGroup(this)">ENHYPEN</div>
+          <div class="group-btn selected" onclick="selectGroup(this)">LE SSERAFIM</div>
+          <div class="group-btn" onclick="selectGroup(this)">NewJeans</div>
+          <div class="group-btn" onclick="selectGroup(this)">BOYNEXTDOOR</div>
+          <div class="group-btn" onclick="selectGroup(this)">TWS</div>
+          <div class="group-btn" onclick="selectGroup(this)">ILLIT</div>
+          <div class="group-btn" onclick="selectGroup(this)">Coltis</div>
+          
+          <div class="group-category">SM Entertainment</div>
+          <div class="group-btn" onclick="selectGroup(this)">EXO</div>
+          <div class="group-btn" onclick="selectGroup(this)">Red Velvet</div>
+          <div class="group-btn" onclick="selectGroup(this)">NCT 127</div>
+          <div class="group-btn" onclick="selectGroup(this)">NCT DREAM</div>
+          <div class="group-btn" onclick="selectGroup(this)">aespa</div>
+          <div class="group-btn" onclick="selectGroup(this)">RIIZE</div>
+          <div class="group-btn" onclick="selectGroup(this)">Hearts2Hearts</div>
+
+          <div class="group-category">JYP Entertainment</div>
+          <div class="group-btn" onclick="selectGroup(this)">TWICE</div>
+          <div class="group-btn" onclick="selectGroup(this)">Stray Kids</div>
+          <div class="group-btn" onclick="selectGroup(this)">ITZY</div>
+          <div class="group-btn" onclick="selectGroup(this)">NMIXX</div>
+          
+          <div class="group-category">YG Entertainment</div>
+          <div class="group-btn" onclick="selectGroup(this)">BLACKPINK</div>
+          <div class="group-btn" onclick="selectGroup(this)">TREASURE</div>
+          <div class="group-btn" onclick="selectGroup(this)">BABYMONSTER</div>
+          <div class="group-btn" onclick="selectGroup(this)">MEOVV</div>
+          <div class="group-btn" onclick="selectGroup(this)">AllDayProject</div>
+
+          <div class="group-category">Famous & Rising</div>
+          <div class="group-btn" onclick="selectGroup(this)">IVE</div>
+          <div class="group-btn" onclick="selectGroup(this)">(G)I-DLE</div>
+          <div class="group-btn" onclick="selectGroup(this)">ATEEZ</div>
+          <div class="group-btn" onclick="selectGroup(this)">ZEROBASEONE</div>
+          <div class="group-btn" onclick="selectGroup(this)">KISS OF LIFE</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="cta-btn" onclick="startGen()">字幕を生成する</button>
+  </div>
+</div>
+
+<script>
+  function selectGroup(el) {
+    document.querySelectorAll('.group-btn').forEach(btn => btn.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function loadVideo(url) {
+    const preview = document.getElementById('videoPreview');
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+
+    if (match && match[2].length === 11) {
+      const videoId = match[2];
+      preview.style.display = 'flex';
+      preview.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`;
+    } else {
+      if(url.length > 0) alert("無効なYouTube URLです");
+    }
+  }
+
+  function startGen() {
+    const btn = document.querySelector('.cta-btn');
+    const originalText = btn.innerText;
+    btn.innerText = "ANALYZING NUANCE..."; 
+    btn.style.background = "var(--neon-pink)";
+    setTimeout(() => {
+      alert("【デモ】システム準備完了。\n次は各グループの「性格（ペルソナ）」をAIに教え込む番だね。");
+      btn.innerText = originalText;
+      btn.style.background = "#000";
+    }, 1500);
+  }
+</script>
+
+</body>
+</html>
